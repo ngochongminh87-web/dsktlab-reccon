@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+# Du lieu RECCON da tien xu ly (476 MB) - xem README de biet cach tai
+data/raw/RECCON/data/subtask1/
+data/raw/RECCON/data/subtask2/
+
+# Checkpoint va ket qua nang
+experiments/runs/*/checkpoints/
+*.pt
+*.pkl
+
+# File rac do go nham lenh
+tatus --short
