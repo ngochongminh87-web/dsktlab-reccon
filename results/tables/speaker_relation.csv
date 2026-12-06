@@ -1,0 +1,7 @@
+dataset,relation,count,ratio
+dailydialog,chinh no (self-loop),3506,0.3686
+dailydialog,cung nguoi noi (intra),2068,0.2174
+dailydialog,khac nguoi noi (inter),3938,0.414
+iemocap,chinh no (self-loop),249,0.2306
+iemocap,cung nguoi noi (intra),461,0.4269
+iemocap,khac nguoi noi (inter),370,0.3426

@@ -1,0 +1,14 @@
+dataset,emotion,count,ratio
+dailydialog,neutral,5243,0.4722
+dailydialog,happiness,4361,0.3927
+dailydialog,surprise,484,0.0436
+dailydialog,anger,451,0.0406
+dailydialog,sadness,351,0.0316
+dailydialog,disgust,140,0.0126
+dailydialog,fear,74,0.0067
+iemocap,excited,197,0.2962
+iemocap,neutral,142,0.2135
+iemocap,frustrated,109,0.1639
+iemocap,angry,89,0.1338
+iemocap,sad,70,0.1053
+iemocap,happy,58,0.0872

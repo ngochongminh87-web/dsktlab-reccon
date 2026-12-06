@@ -1,0 +1,6 @@
+dataset,number_of_dialogues,utterances,neutral_utterances,target_utterances,causal_utterances,latent_utterances
+dailydialog/train,834,8206,3644,4562,4399,163
+dailydialog/valid,47,493,293,200,196,4
+dailydialog/test,225,2405,1306,1099,1075,24
+iemocap/test,16,665,142,523,476,18
+TONG dailydialog,1106,11104,5243,5861,5670,191

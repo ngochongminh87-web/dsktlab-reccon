@@ -1,0 +1,11 @@
+dataset,cause_type,count,ratio
+dailydialog,no-context,3370,0.4335
+dailydialog,inter-personal,2454,0.3157
+dailydialog,hybrid,862,0.1109
+dailydialog,self-contagion,693,0.0891
+dailydialog,latent,395,0.0508
+iemocap,no-context,243,0.3486
+iemocap,self-contagion,137,0.1966
+iemocap,inter-personal,130,0.1865
+iemocap,hybrid,117,0.1679
+iemocap,latent,70,0.1004

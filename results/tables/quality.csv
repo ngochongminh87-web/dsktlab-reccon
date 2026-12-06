@@ -1,0 +1,5 @@
+dataset,split,n_pairs,n_pos,n_neg,pos_weight
+dailydialog,train,27675,7029,20646,2.94
+dailydialog,valid,1166,328,838,2.55
+dailydialog,test,7097,1767,5330,3.02
+iemocap,test,12358,1053,11305,10.74
