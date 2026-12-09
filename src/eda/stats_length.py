@@ -1,3 +1,5 @@
+# Xét độ dài câu và độ dài hội thoại
+
 import csv
 from src.data.load_annotation import iter_utterances, load_all_annotations
 from src.data.paths import TABLES_DIR, ensure_dirs

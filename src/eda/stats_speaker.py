@@ -1,21 +1,4 @@
-"""Bước 6 — Mỗi câu có bao nhiêu nguyên nhân, và nguyên nhân do ai nói.
-
-Chạy:  python -m src.eda.stats_speaker
-
-Trả lời 2 câu hỏi:
-
-  1. Một câu có bao nhiêu nguyên nhân?
-     -> Nếu nhiều câu có từ 2 nguyên nhân trở lên thì đây là bài toán ĐA NHÃN,
-        tức là mô hình phải trả lời độc lập cho từng cặp, không phải chọn một.
-
-  2. Nguyên nhân do CHÍNH CÂU ĐÓ, do CHÍNH NGƯỜI ĐÓ nói trước, hay do NGƯỜI KHÁC nói?
-     -> Đây là luận cứ để đồ thị phân biệt ba loại cạnh:
-          self-loop      : chính câu đó
-          intra-speaker  : cùng người nói
-          inter-speaker  : khác người nói
-
-Lưu ra results/tables/n_causes.csv và speaker_relation.csv
-"""
+# Mỗi câu có bao nhiêu nguyên nhân, và nguyên nhân do ai nói.
 
 import csv
 from collections import Counter
@@ -23,12 +6,8 @@ from collections import Counter
 from src.data.load_annotation import load_all_annotations
 from src.data.paths import TABLES_DIR, ensure_dirs
 
-
+# Đếm có bao nhiêu nguyên nhân tường minh
 def count_n_causes(dialogues: list[dict]) -> dict[str, Counter]:
-    """Đếm xem mỗi câu có bao nhiêu nguyên nhân tường minh.
-
-    Chỉ xét câu CÓ nguyên nhân. Câu neutral không tính vào đây.
-    """
     result = {"dailydialog": Counter(), "iemocap": Counter()}
     for d in dialogues:
         for u in d["utterances"]:
@@ -37,17 +16,12 @@ def count_n_causes(dialogues: list[dict]) -> dict[str, Counter]:
                 result[d["dataset"]][n] += 1
     return result
 
-
+# Phân loại mỗi liên kết nguyên nhân theo người nói
 def count_speaker_relation(dialogues: list[dict]) -> dict[str, Counter]:
-    """Phân loại từng liên kết nhân quả theo quan hệ người nói.
-
-    Phải lặp qua từng hội thoại (không dùng iter_utterances) vì ta cần biết
-    người nói của CÂU KHÁC trong cùng hội thoại.
-    """
     result = {"dailydialog": Counter(), "iemocap": Counter()}
 
     for d in dialogues:
-        # Bảng tra: số thứ tự câu -> người nói. Nhớ turn là 1-based.
+        # số thứ tự câu -> người nói
         speaker_of = {u["turn"]: u["speaker"] for u in d["utterances"]}
 
         for u in d["utterances"]:
@@ -72,12 +46,11 @@ def print_table(result: dict[str, Counter], title: str, key_label: str) -> None:
         print("=" * 56)
         print(f"{title} — {dataset} (tổng {total})")
         print("=" * 56)
-        # sorted() để số nguyên nhân hiện theo thứ tự 1, 2, 3...
         keys = sorted(counter) if isinstance(next(iter(counter)), int) else counter
         for key in keys:
             n = counter[key]
-            print(f"  {str(key):<26} {n:>6}  {n / total:>6.1%}")
-        print(f"\n  {key_label}")
+            print(f"{str(key):<26} {n:>6} {n / total:>6.1%}")
+        print(f"\n {key_label}")
 
 
 def save_csv(result: dict[str, Counter], filename: str, key_name: str) -> None:
@@ -103,7 +76,6 @@ def main() -> None:
     print_table(
         n_causes,
         "SỐ NGUYÊN NHÂN TRÊN MỖI CÂU",
-        "Nếu tỷ lệ 'từ 2 trở lên' đáng kể thì đây là bài toán đa nhãn.",
     )
     save_csv(n_causes, "n_causes.csv", "n_causes")
 
@@ -122,7 +94,7 @@ def main() -> None:
         tong_nguyen_nhan = sum(k * v for k, v in counter.items())
         if tong_cau:
             print(
-                f"  {dataset}: trung bình {tong_nguyen_nhan / tong_cau:.2f} "
+                f"{dataset}: trung bình {tong_nguyen_nhan / tong_cau:.2f} "
                 f"nguyên nhân mỗi câu"
             )
 

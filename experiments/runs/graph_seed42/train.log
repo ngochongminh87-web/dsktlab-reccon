@@ -1,0 +1,12 @@
+thiết bị: cpu | torch 2.15.0+cpu
+  BoDuLieuCEE(dailydialog/train: 834 đồ thị, 27159 cặp, 7027 dương)
+  BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
+  BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
+pos_weight = 2.8649
+mô hình graph | tham số: 130.638 triệu (học 130.638 triệu)
+epoch 1  loss 1.6644  212.6s  valid                  Pos.F1  22.91 | Neg.F1  56.47 | macro F1  39.69 | dự đoán dương 226/496
+  -> lưu best.pt (valid macro F1 39.69)
+
+TEST                   Pos.F1  27.56 | Neg.F1  71.49 | macro F1  49.53 | dự đoán dương 173/501
+đã ghi D:\dsktlab-reccon\experiments\runs\graph_seed42
+CHE DO SMOKE -- số liệu không có ý nghĩa, chỉ kiểm code chạy

@@ -14,5 +14,5 @@ experiments/runs/*/checkpoints/
 *.pt
 *.pkl
 
-# File rac do go nham lenh
-tatus --short
+# Ket qua nang cua tung run (checkpoint luu rieng, xem README)
+experiments/runs/*/best.pt
