@@ -14,7 +14,9 @@ def mean_pooling(hidden: Tensor, mask: Tensor) -> Tensor:
     return tong / dem
 
 class BaselineFlat(nn.Module):
-    def __init__(self, ten_mo_hinh: str = TEN_MO_HINH, dropout: float = 0.1, dong_bang_encoder: bool = False,) -> None:
+    def __init__(self, ten_mo_hinh: str = TEN_MO_HINH, dropout: float = 0.1,
+                 dong_bang_encoder: bool = False,
+                 dung_dac_trung_cap: bool = True) -> None:
         super().__init__()
         from transformers import AutoModel
 
@@ -26,7 +28,8 @@ class BaselineFlat(nn.Module):
                 p.requires_grad = False
 
         self.dropout = nn.Dropout(dropout)
-        self.head = PairHead(kich_thuoc, dropout=dropout)
+        self.head = PairHead(kich_thuoc, dropout=dropout,
+                             dung_dac_trung_cap=dung_dac_trung_cap)
 
     def ma_hoa_dinh(self, input_ids: Tensor, attention_mask: Tensor) -> Tensor:
         out = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
@@ -38,7 +41,8 @@ class BaselineFlat(nn.Module):
             raise ValueError(
                 f"mã hoá ra {h.size(0)} đỉnh nhưng batch khai {batch['n_nodes']}"
             )
-        return self.head(h, batch["target_idx"], batch["cand_idx"])
+        return self.head(h, batch["target_idx"], batch["cand_idx"],
+                         batch.get("pair_dist"), batch.get("pair_rel"))
 
     def so_tham_so(self) -> tuple[int, int]:
         tong = sum(p.numel() for p in self.parameters())
@@ -65,6 +69,8 @@ def kiem_tra() -> None:
         "n_nodes": 3,
         "target_idx": torch.tensor([2, 2, 1]),
         "cand_idx": torch.tensor([0, 2, 1]),
+        "pair_dist": torch.tensor([2, 0, 0]),
+        "pair_rel": torch.tensor([1, 0, 0]),
     }
 
     mo.eval()

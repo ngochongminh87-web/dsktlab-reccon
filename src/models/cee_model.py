@@ -1,28 +1,11 @@
-"""M37 — Mô hình đầy đủ: encoder -> khối đồ thị -> bộ phân loại cặp.
-
-Khác baseline phẳng ở ĐÚNG MỘT chỗ: có ``KhoiDoThi`` giữa encoder và pair
-head. Đặt ``dung_do_thi=False`` thì mô hình này trùng khít baseline phẳng, nên
-ablation M41 "bỏ khối GNN" là so sánh công bằng tuyệt đối, không phải hai
-nhánh code khác nhau.
-
-Cờ ``gop_canh_nguoi_noi`` phục vụ ablation M40: gộp intra và inter thành một
-loại cạnh duy nhất, giữ nguyên mọi thứ khác.
-
-Chạy từ gốc repo::
-
-    python -m src.models.cee_model
-"""
-
+# Mô hình đầy đủ: encoder -> khối đồ thị -> bộ phân loại cặp.
 from __future__ import annotations
-
 import torch
 from torch import Tensor, nn
-
 from src.models.encoder import TEN_MO_HINH, BoMaHoa
 from src.models.pair_head import PairHead
 
 GIOI_HAN_THAM_SO = 1_000_000_000
-
 
 class CEEModel(nn.Module):
     def __init__(
@@ -35,6 +18,7 @@ class CEEModel(nn.Module):
         so_head: int = 4,
         gop_canh_nguoi_noi: bool = False,
         kieu_gnn: str = "rel_gat",
+        dung_dac_trung_cap: bool = True,
     ) -> None:
         super().__init__()
         self.encoder = BoMaHoa(ten_mo_hinh, dropout, dong_bang_encoder)
@@ -57,7 +41,9 @@ class CEEModel(nn.Module):
         else:
             self.do_thi = None
 
-        self.head = PairHead(self.encoder.kich_thuoc, dropout=dropout)
+        self.head = PairHead(self.encoder.kich_thuoc, dropout=dropout,
+
+                             dung_dac_trung_cap=dung_dac_trung_cap)
 
     def _loai_canh(self, edge_type: Tensor) -> Tensor:
         if not self.gop_canh_nguoi_noi:
@@ -76,7 +62,8 @@ class CEEModel(nn.Module):
             h = self.do_thi(h, batch["edge_index"],
                             self._loai_canh(batch["edge_type"]))
 
-        return self.head(h, batch["target_idx"], batch["cand_idx"])
+        return self.head(h, batch["target_idx"], batch["cand_idx"],
+                         batch.get("pair_dist"), batch.get("pair_rel"))
 
     def so_tham_so(self) -> dict:
         def dem(m):
@@ -98,7 +85,7 @@ def kiem_tra() -> None:
     tok = AutoTokenizer.from_pretrained(TEN_MO_HINH)
     cau = ["xin chao", "ban the nao", "toi on", "vui qua"]
     ma = tok(cau, padding=True, truncation=True, max_length=80,
-             return_tensors="pt")
+            return_tensors="pt")
 
     nguoi_noi = ["A", "B", "A", "B"]
     nguon, dich, loai = [], [], []
@@ -116,6 +103,8 @@ def kiem_tra() -> None:
         "edge_type": torch.tensor(loai),
         "target_idx": torch.tensor([3, 3, 3, 3]),
         "cand_idx": torch.tensor([0, 1, 2, 3]),
+        "pair_dist": torch.tensor([3, 2, 1, 0]),
+        "pair_rel": torch.tensor([1, 2, 1, 0]),
     }
 
     for ten, kw in (

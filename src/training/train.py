@@ -28,6 +28,9 @@ def tham_so():
     ])
     p.add_argument("--graph-layers", type=int, default=2)
     p.add_argument("--graph-heads", type=int, default=4)
+    p.add_argument("--no-pair-feats", action="store_true",
+                   help="bo khoang cach va quan he nguoi noi khoi "
+                        "pair head -- ablation thay cho M42")
     p.add_argument("--gnn", default="rel_gat",
                    choices=["rel_gat", "rgat", "rgcn"],
                    help="rel_gat: GAT rieng tung quan he (mac dinh, nhe). "
@@ -135,11 +138,16 @@ def main() -> None:
 
     tok = AutoTokenizer.from_pretrained(TEN_MO_HINH)
 
+    dung_dtc = not a.no_pair_feats
+
+    ten_nhan = a.model + ("" if dung_dtc else "_nopos")
+
     if a.model == "flat":
         from src.models.baseline_flat import BaselineFlat
 
-        mo = BaselineFlat(dropout=a.dropout, 
-                          dong_bang_encoder=a.freeze_encoder).to(thiet_bi)
+        mo = BaselineFlat(dropout=a.dropout,
+                          dong_bang_encoder=a.freeze_encoder,
+                          dung_dac_trung_cap=dung_dtc).to(thiet_bi)
         tong, hoc = mo.so_tham_so()
         sl_tham_so = {"tong": tong, "hoc": hoc}
     else:
@@ -153,11 +161,12 @@ def main() -> None:
             so_head=a.graph_heads,
             gop_canh_nguoi_noi=(a.model == "merge_speaker"),
             kieu_gnn=a.gnn,
+            dung_dac_trung_cap=dung_dtc,
         ).to(thiet_bi)
         sl_tham_so = mo.so_tham_so()
         tong, hoc = sl_tham_so["tong"], sl_tham_so["hoc"]
 
-    ghi(log, f"mô hình {a.model} | tham số: {tong / 1e6:.3f} triệu "
+    ghi(log, f"mô hình {ten_nhan} | tham số: {tong / 1e6:.3f} triệu "
              f"(học {hoc / 1e6:.3f} triệu)")
     assert tong < 1_000_000_000
 
@@ -226,7 +235,7 @@ def main() -> None:
     ghi(log, "\n" + dong_mot_hang(sl_test, "TEST"))
 
     with (ra / "metrics.json").open("w", encoding="utf-8") as f:
-        json.dump({"model": a.model, "seed": a.seed,
+        json.dump({"model": ten_nhan, "seed": a.seed,
                    "valid_tot_nhat": tot_nhat, "test": sl_test,
                    "lich_su": lich_su}, f, ensure_ascii=False, indent=2)
 
