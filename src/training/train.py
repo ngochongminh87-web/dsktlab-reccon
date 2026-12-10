@@ -48,6 +48,11 @@ def tham_so():
     p.add_argument("--dropout", type=float, default=0.1)
     p.add_argument("--freeze-encoder", action="store_true")
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--eval-ie", action="store_true",
+                   help="danh gia chuyen mien tren RECCON-IE (M43)")
+    p.add_argument("--keep-ckpt", action="store_true",
+                   help="giu best.pt. Mac dinh xoa sau khi xong vi "
+                        "moi file 500 MB, 25 run la 12 GB")
     p.add_argument("--smoke", action="store_true", help="2 batch train, 1 batch eval -- chỉ để kiểm code")
     return p.parse_args()
 
@@ -234,13 +239,34 @@ def main() -> None:
                                   a.max_length, gioi_han=1 if a.smoke else None)
     ghi(log, "\n" + dong_mot_hang(sl_test, "TEST"))
 
+    ket_qua = {"model": ten_nhan, "seed": a.seed,
+               "valid_tot_nhat": tot_nhat, "test": sl_test,
+               "lich_su": lich_su}
+
+    # M43 -- chuyen mien DailyDialog sang IEMOCAP. Chi inference, khong train.
+    # Mot do thi IE co toi 3.799 cap nen batch_pairs khong chan duoc; PairHead
+    # tu chia khuc 4.096 cap.
+    if a.eval_ie and not a.smoke:
+        bo_ie = BoDuLieuCEE(graphs, "iemocap", "test")
+        b_ie = nhom_batch_theo_cap(bo_ie, a.batch_pairs)
+        ghi(log, f"  {bo_ie}")
+        sl_ie, bang_ie = danh_gia(mo, bo_ie, b_ie, tok, thiet_bi, a.max_length)
+        ghi(log, dong_mot_hang(sl_ie, "IE TEST"))
+        ket_qua["test_iemocap"] = sl_ie
+        bang_ie.to_csv(ra / "predictions_iemocap.csv", index=False,
+                       encoding="utf-8")
+
     with (ra / "metrics.json").open("w", encoding="utf-8") as f:
-        json.dump({"model": ten_nhan, "seed": a.seed,
-                   "valid_tot_nhat": tot_nhat, "test": sl_test,
-                   "lich_su": lich_su}, f, ensure_ascii=False, indent=2)
+        json.dump(ket_qua, f, ensure_ascii=False, indent=2)
 
     bang_test.to_csv(ra / "predictions_test.csv", index=False,
                      encoding="utf-8")
+
+    if not a.keep_ckpt:
+
+        (ra / "best.pt").unlink(missing_ok=True)
+
+        ghi(log, "da xoa best.pt (dung --keep-ckpt de giu)")
 
     ghi(log, f"đã ghi {ra}")
     if a.smoke:

@@ -10,17 +10,176 @@ Repo gồm hai phần việc:
 ## Cấu trúc thư mục
 
 ```
-dsktlab-reccon/
-├── data/
-│   └── raw/RECCON/        # bản sao repo declare-lab/RECCON (xem "Chuẩn bị dữ liệu")
-├── notebooks/             # notebook EDA và phân tích lỗi
-├── src/                   # code dùng lại được: loaders, model, train, evaluate
-├── configs/               # cấu hình từng thực nghiệm (YAML)
-├── experiments/runs/      # output mỗi lần chạy: config, metrics, predictions
-├── results/               # hình (.pdf) và bảng (.tex) dùng cho báo cáo
-├── report/                # nguồn LaTeX của báo cáo
-├── requirements.txt
-└── check_env.py           # kiểm tra môi trường đã cài đúng chưa
+Directory structure:
+└── ngochongminh87-web-dsktlab-reccon/
+    ├── README.md
+    ├── check_env.py
+    ├── check_label_emotion.py
+    ├── pytest.ini
+    ├── requirements-lock.txt
+    ├── requirements.txt
+    ├── data/
+    │   └── raw/
+    │       └── RECCON/
+    │           ├── README.md
+    │           ├── eval_classification.py
+    │           ├── eval_qa.py
+    │           ├── evaluate_squad.py
+    │           ├── requirements.txt
+    │           ├── train_classification.py
+    │           ├── train_qa.py
+    │           ├── outputs/
+    │           │   └── README.md
+    │           ├── results/
+    │           │   └── README.md
+    │           └── simpletransformers/
+    │               ├── __init__.py
+    │               ├── model.py
+    │               ├── classification/
+    │               │   ├── __init__.py
+    │               │   ├── classification_utils.py
+    │               │   ├── multi_label_classification_model.py
+    │               │   └── transformer_models/
+    │               │       ├── __init__.py
+    │               │       ├── albert_model.py
+    │               │       ├── bert_model.py
+    │               │       ├── camembert_model.py
+    │               │       ├── distilbert_model.py
+    │               │       ├── electra_model.py
+    │               │       ├── flaubert_model.py
+    │               │       ├── layoutlm_model.py
+    │               │       ├── mmbt_model.py
+    │               │       ├── roberta_model.py
+    │               │       ├── xlm_model.py
+    │               │       ├── xlm_roberta_model.py
+    │               │       └── xlnet_model.py
+    │               ├── config/
+    │               │   ├── __init__.py
+    │               │   ├── global_args.py
+    │               │   ├── model_args.py
+    │               │   └── utils.py
+    │               ├── conv_ai/
+    │               │   ├── __init__.py
+    │               │   ├── conv_ai_model.py
+    │               │   └── conv_ai_utils.py
+    │               ├── custom_models/
+    │               │   ├── __init__.py
+    │               │   └── models.py
+    │               ├── experimental/
+    │               │   ├── __init__.py
+    │               │   └── classification/
+    │               │       ├── __init__.py
+    │               │       ├── classification_model.py
+    │               │       ├── classification_utils.py
+    │               │       ├── multi_label_classification_model.py
+    │               │       └── transformer_models/
+    │               │           ├── __init__.py
+    │               │           ├── albert_model.py
+    │               │           ├── bert_model.py
+    │               │           ├── camembert_model.py
+    │               │           ├── distilbert_model.py
+    │               │           ├── roberta_model.py
+    │               │           ├── xlm_model.py
+    │               │           └── xlnet_model.py
+    │               ├── language_generation/
+    │               │   ├── __init__.py
+    │               │   ├── language_generation_model.py
+    │               │   └── language_generation_utils.py
+    │               ├── language_modeling/
+    │               │   ├── __init__.py
+    │               │   └── language_modeling_utils.py
+    │               ├── language_representation/
+    │               │   ├── __init__.py
+    │               │   ├── representation_model.py
+    │               │   └── transformer_models/
+    │               │       ├── __init__.py
+    │               │       ├── bert_model.py
+    │               │       └── gpt2_model.py
+    │               ├── ner/
+    │               │   ├── __init__.py
+    │               │   └── ner_utils.py
+    │               ├── question_answering/
+    │               │   ├── __init__.py
+    │               │   └── question_answering_model.py
+    │               ├── seq2seq/
+    │               │   ├── __init__.py
+    │               │   └── seq2seq_utils.py
+    │               ├── streamlit/
+    │               │   ├── __init__.py
+    │               │   ├── classification_view.py
+    │               │   ├── ner_view.py
+    │               │   ├── qa_view.py
+    │               │   ├── simple_view.py
+    │               │   └── streamlit_utils.py
+    │               └── t5/
+    │                   ├── __init__.py
+    │                   ├── run_simple_transformers_streamlit_app.py
+    │                   ├── t5_model.py
+    │                   └── t5_utils.py
+    ├── experiments/
+    │   └── runs/
+    │       └── heuristic/
+    │           ├── metrics.json
+    │           └── predictions_dailydialog_valid.csv
+    ├── notebooks/
+    │   └── 99_kaggle_train.ipynb
+    ├── report/
+    │   └── README.md
+    ├── results/
+    │   └── tables/
+    │       ├── cause_types.csv
+    │       ├── distance.csv
+    │       ├── labels.csv
+    │       ├── length.csv
+    │       ├── n_causes.csv
+    │       ├── quality.csv
+    │       ├── scale.csv
+    │       └── speaker_relation.csv
+    ├── src/
+    │   ├── __init__.py
+    │   ├── data/
+    │   │   ├── __init__.py
+    │   │   ├── build_graph.py
+    │   │   ├── build_pairs.py
+    │   │   ├── check_pairs.py
+    │   │   ├── load_annotation.py
+    │   │   ├── load_subtask2.py
+    │   │   ├── normalize.py
+    │   │   └── paths.py
+    │   ├── eda/
+    │   │   ├── __init__.py
+    │   │   ├── figures.py
+    │   │   ├── show_one_dialogue.py
+    │   │   ├── stats.py
+    │   │   ├── stats_labels.py
+    │   │   ├── stats_length.py
+    │   │   ├── stats_quality.py
+    │   │   ├── stats_scale.py
+    │   │   └── stats_speaker.py
+    │   ├── evaluation/
+    │   │   ├── __init__.py
+    │   │   ├── aggregate.py
+    │   │   ├── baseline_heuristic.py
+    │   │   ├── error_analysis.py
+    │   │   └── metrics.py
+    │   ├── models/
+    │   │   ├── __init__.py
+    │   │   ├── baseline_flat.py
+    │   │   ├── cee_model.py
+    │   │   ├── encoder.py
+    │   │   ├── graph.py
+    │   │   └── pair_head.py
+    │   ├── report/
+    │   │   └── __init__.py
+    │   └── training/
+    │       ├── __init__.py
+    │       ├── collate.py
+    │       ├── dataset.py
+    │       ├── seed.py
+    │       └── train.py
+    └── tests/
+        └── test_graph.py
+
 ```
 
 ## Cài đặt môi trường
