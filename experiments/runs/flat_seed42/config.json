@@ -1,5 +1,8 @@
 {
   "model": "flat",
+  "graph_layers": 2,
+  "graph_heads": 4,
+  "gnn": "rel_gat",
   "data_root": null,
   "out": null,
   "epochs": 5,
@@ -13,5 +16,9 @@
   "seed": 42,
   "smoke": true,
   "thiet_bi": "cpu",
-  "torch": "2.15.0+cpu"
+  "torch": "2.15.0+cpu",
+  "tham_so": {
+    "tong": 127006465,
+    "hoc": 127006465
+  }
 }

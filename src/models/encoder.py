@@ -1,17 +1,4 @@
-"""M34 — Bọc RoBERTa, mã hoá mỗi phát ngôn thành một véc-tơ.
-
-Dùng mean pooling trên ``last_hidden_state`` có mặt nạ ``attention_mask``,
-KHÔNG dùng ``pooler_output``: khi tải roberta-base, transformers báo
-``pooler.dense`` là MISSING, nghĩa là lớp đó được khởi tạo ngẫu nhiên và
-không mang thông tin nào.
-
-Cho phép đóng băng encoder để chạy thử nhanh: khi đóng băng, chỉ còn khối đồ
-thị và pair head được học, một epoch rẻ hơn nhiều lần.
-
-Chạy từ gốc repo::
-
-    python -m src.models.encoder
-"""
+# Bọc RoBERTa, mã hoá mỗi phát ngôn thành một véc-tơ.
 
 from __future__ import annotations
 
@@ -20,20 +7,13 @@ from torch import Tensor, nn
 
 TEN_MO_HINH = "roberta-base"
 
-
 def mean_pooling(hidden: Tensor, mask: Tensor) -> Tensor:
     """hidden (N, L, D), mask (N, L) -> (N, D). Bỏ token padding."""
     m = mask.unsqueeze(-1).to(hidden.dtype)
     return (hidden * m).sum(dim=1) / m.sum(dim=1).clamp(min=1e-9)
 
-
 class BoMaHoa(nn.Module):
-    def __init__(
-        self,
-        ten_mo_hinh: str = TEN_MO_HINH,
-        dropout: float = 0.1,
-        dong_bang: bool = False,
-    ) -> None:
+    def __init__(self, ten_mo_hinh: str = TEN_MO_HINH, dropout: float = 0.1, dong_bang: bool = False,) -> None:
         super().__init__()
         from transformers import AutoModel
 
@@ -47,7 +27,7 @@ class BoMaHoa(nn.Module):
                 p.requires_grad = False
 
     def forward(self, input_ids: Tensor, attention_mask: Tensor) -> Tensor:
-        """Trả về (N, D): một véc-tơ cho mỗi phát ngôn."""
+        # Trả về (N, D): một véc-tơ cho mỗi phát ngôn
         if self.dong_bang:
             with torch.no_grad():
                 out = self.encoder(input_ids=input_ids,
@@ -72,8 +52,6 @@ def kiem_tra() -> None:
         h = bo(ma["input_ids"], ma["attention_mask"])
     assert h.shape == (3, 768), h.shape
 
-    # Mean pooling phải bỏ padding: câu ngắn nhất không được bị loãng bởi pad.
-    # Kiểm bằng cách mã hoá riêng câu đó, không padding, phải ra gần y hệt.
     ma1 = tok([cau[2]], return_tensors="pt")
     with torch.no_grad():
         h1 = bo(ma1["input_ids"], ma1["attention_mask"])

@@ -1,48 +1,10 @@
-"""Gộp nhiều đồ thị hội thoại thành một batch.
-
-ĐÂY LÀ FILE DỄ SAI NHẤT CỦA CẢ DỰ ÁN, và sai ở đây là lỗi IM LẶNG: mô hình
-vẫn chạy, loss vẫn giảm, chỉ có điều nó học trên cặp (câu đích, ứng viên)
-thuộc hội thoại khác. Lý do: khi gộp K đồ thị thành một, đỉnh của đồ thị thứ
-k phải được dịch lên một lượng bằng tổng số đỉnh của k-1 đồ thị trước nó, và
-``edge_index``, ``target_idx``, ``cand_idx`` đều phải dịch theo cùng lượng đó.
-
-Vì vậy phần dịch chỉ mục được tách riêng vào ``gop_chi_muc()``, chỉ dùng
-numpy, không cần torch -- nên kiểm được trên máy không có GPU, và hàm
-``kiem_tra()`` dưới cùng xác nhận bằng cách truy ngược từ chỉ mục đã dịch về
-đúng văn bản gốc.
-
-Chạy từ gốc repo::
-
-    python -m src.training.collate
-"""
-
+#Gộp nhiều đồ thị hội thoại thành một batch.
 from __future__ import annotations
-
 import numpy as np
 
-#: Chốt ở M18 từ phân phối độ dài: p95 của DailyDialog là 34 từ, p99 là 50.
 MAX_LENGTH = 80
 
-
 def gop_chi_muc(graphs: list[dict]) -> dict:
-    """Gộp phần cấu trúc của nhiều đồ thị. Chỉ numpy, không torch.
-
-    Trả về dict với::
-
-        texts        list[str]      văn bản mọi đỉnh, đã nối phẳng
-        speakers     list[str]
-        n_nodes      int            tổng số đỉnh
-        node_batch   (N,)           đỉnh thứ i thuộc đồ thị số mấy trong batch
-        edge_index   (2, E)         đã dịch chỉ mục
-        edge_type    (E,)
-        edge_dist    (E,)
-        target_idx   (P,)           đã dịch chỉ mục
-        cand_idx     (P,)           đã dịch chỉ mục
-        labels       (P,)
-        pair_batch   (P,)           cặp thứ p thuộc đồ thị số mấy
-        offsets      (K,)           lượng dịch của từng đồ thị, để truy ngược
-        conv_ids     list[str]
-    """
     if not graphs:
         raise ValueError("batch rỗng")
 
@@ -67,12 +29,12 @@ def gop_chi_muc(graphs: list[dict]) -> dict:
         speakers.extend(g["speakers"])
         node_batch.append(np.full(n, k, dtype=np.int64))
 
-        # Dịch cả hai hàng của edge_index cùng một lượng.
+        # Dịch cả hai hàng của edge_index cùng một lượng
         edge_index.append(g["edge_index"] + dich)
         edge_type.append(g["edge_type"])
         edge_dist.append(g["edge_dist"])
 
-        # Dịch chỉ mục cặp CÙNG lượng với đỉnh -- đây là chỗ hay sai.
+        # Dịch chỉ mục cặp cùng lượng với đỉnh
         target_idx.append(g["target_idx"] + dich)
         cand_idx.append(g["cand_idx"] + dich)
         labels.append(g["labels"])
@@ -98,11 +60,6 @@ def gop_chi_muc(graphs: list[dict]) -> dict:
 
 
 def collate_fn(graphs: list[dict], tokenizer=None, max_length: int = MAX_LENGTH):
-    """collate_fn cho DataLoader: gộp chỉ mục rồi đổi sang tensor torch.
-
-    ``tokenizer`` là tokenizer của transformers. Truyền None thì batch vẫn
-    trả về nhưng không có ``input_ids`` -- dùng khi chỉ muốn kiểm cấu trúc.
-    """
     import torch
 
     b = gop_chi_muc(graphs)
@@ -136,7 +93,6 @@ def collate_fn(graphs: list[dict], tokenizer=None, max_length: int = MAX_LENGTH)
 
 
 def kiem_tra() -> None:
-    """Năm bất biến của phép gộp, kiểm trên graphs.pkl thật. Không cần torch."""
     from src.training.dataset import BoDuLieuCEE, nhom_batch_theo_cap, tai_do_thi
 
     graphs = tai_do_thi()
@@ -148,22 +104,21 @@ def kiem_tra() -> None:
         nhom = [bo[i] for i in chi_so]
         b = gop_chi_muc(nhom)
 
-        # 1. Tổng số đỉnh và số văn bản phải bằng nhau.
+        # Tổng số đỉnh và số văn bản phải bằng nhau.
         assert b["n_nodes"] == len(b["texts"]) == len(b["node_batch"])
 
-        # 2. Mọi chỉ mục nằm trong khoảng hợp lệ.
+        # Mọi chỉ mục nằm trong khoảng hợp lệ.
         for khoa in ("target_idx", "cand_idx"):
             assert b[khoa].min() >= 0 and b[khoa].max() < b["n_nodes"], khoa
         assert b["edge_index"].max() < b["n_nodes"]
 
-        # 3. Không cặp nào có ứng viên nằm sau câu đích.
+        # Không cặp nào có ứng viên nằm sau câu đích.
         assert (b["cand_idx"] <= b["target_idx"]).all()
 
-        # 4. Không cạnh nào đi từ tương lai về quá khứ.
+        # Không cạnh nào đi từ tương lai về quá khứ.
         assert (b["edge_index"][0] <= b["edge_index"][1]).all()
 
-        # 5. BẤT BIẾN QUAN TRỌNG NHẤT: truy ngược từ chỉ mục đã dịch phải ra
-        #    đúng văn bản của đúng hội thoại gốc.
+        # Truy ngược từ chỉ mục đã dịch phải ra đúng văn bản của đúng hội thoại gốc.
         for p in range(len(b["labels"])):
             k = int(b["pair_batch"][p])
             dich = int(b["offsets"][k])
@@ -178,25 +133,24 @@ def kiem_tra() -> None:
         tong_cap += len(b["labels"])
 
     assert tong_cap == bo.so_cap, f"{tong_cap} != {bo.so_cap}"
-    print(f"kiem_tra(): 5/5 bất biến ĐẠT trên {len(batches)} batch, "
+    print(f"Kiem_tra(): 5/5 bất biến đạt trên {len(batches)} batch, "
           f"{tong_cap:,} cặp của dailydialog/train")
 
-    # Kiểm riêng ca nguy hiểm: hội thoại IEMOCAP dài nhất.
+    # Kiểm hội thoại IEMOCAP dài nhất.
     bo_ie = BoDuLieuCEE(graphs, "iemocap", "test")
     lon_nhat = max(range(len(bo_ie)), key=lambda i: bo_ie[i]["n_nodes"])
     b = gop_chi_muc([bo_ie[lon_nhat]])
-    print(f"  đồ thị lớn nhất: {b['conv_ids'][0]} -- {b['n_nodes']} đỉnh, "
+    print(f"Đồ thị lớn nhất: {b['conv_ids'][0]} -- {b['n_nodes']} đỉnh, "
           f"{b['edge_index'].shape[1]:,} cạnh, {len(b['labels']):,} cặp")
 
     try:
-        import torch  # noqa: F401
+        import torch
     except ImportError:
-        print("  (không có torch ở đây -- phần đổi sang tensor chưa kiểm)")
+        print("(không có torch ở đây - phần đổi sang tensor chưa kiểm)")
         return
     batch = collate_fn([bo[i] for i in batches[0]])
-    print(f"  collate_fn: edge_index {tuple(batch['edge_index'].shape)}, "
+    print(f"collate_fn: edge_index {tuple(batch['edge_index'].shape)}, "
           f"labels {tuple(batch['labels'].shape)}, dtype {batch['labels'].dtype}")
-
 
 if __name__ == "__main__":
     kiem_tra()

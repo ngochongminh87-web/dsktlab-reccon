@@ -34,6 +34,7 @@ class CEEModel(nn.Module):
         so_lop_do_thi: int = 2,
         so_head: int = 4,
         gop_canh_nguoi_noi: bool = False,
+        kieu_gnn: str = "rel_gat",
     ) -> None:
         super().__init__()
         self.encoder = BoMaHoa(ten_mo_hinh, dropout, dong_bang_encoder)
@@ -51,6 +52,7 @@ class CEEModel(nn.Module):
                 so_head=so_head,
                 dropout=dropout,
                 so_quan_he=so_quan_he,
+                kieu=kieu_gnn,
             )
         else:
             self.do_thi = None
@@ -118,6 +120,7 @@ def kiem_tra() -> None:
 
     for ten, kw in (
         ("có đồ thị (M38)", {}),
+        ("đồ thị RGCN", {"kieu_gnn": "rgcn"}),
         ("không đồ thị (M41)", {"dung_do_thi": False}),
         ("gộp cạnh người nói (M40)", {"gop_canh_nguoi_noi": True}),
     ):
@@ -133,7 +136,7 @@ def kiem_tra() -> None:
               f"(đồ thị {sl['do_thi'] / 1e6:.3f} + head {sl['head'] / 1e6:.3f}, "
               f"thêm {them:+.2f}% so với roberta-base)")
 
-    print("kiem_tra(): 3/3 cấu hình ĐẠT -- forward chạy, dưới 1 tỷ tham số")
+    print("kiem_tra(): 4/4 cấu hình ĐẠT -- forward chạy, dưới 1 tỷ tham số")
 
 
 if __name__ == "__main__":

@@ -1,21 +1,4 @@
-"""Vòng lặp huấn luyện, dùng chung cho baseline phẳng và mô hình đồ thị.
-
-Khác biệt giữa các cấu hình chỉ nằm ở tham số dòng lệnh, không nằm ở code --
-nhờ vậy ablation là so sánh công bằng, không phải hai nhánh code khác nhau.
-
-Ví dụ chạy::
-
-    # kiểm nhanh, 2 batch, chạy được cả trên CPU
-    python -m src.training.train --smoke
-
-    # baseline phẳng đầy đủ trên Kaggle
-    python -m src.training.train --model flat --epochs 5 \
-        --data-root /kaggle/input/datasets/hongminh1234/processed-reccon \
-        --out experiments/runs/flat_wo_cc
-
-Ghi ra thư mục --out: config.json, metrics.json, predictions_test.csv,
-train.log, best.pt (chỉ state_dict).
-"""
+# Vòng lặp huấn luyện, dùng chung cho baseline phẳng và mô hình đồ thị.
 
 from __future__ import annotations
 
@@ -38,13 +21,17 @@ from src.training.seed import dat_seed
 def tham_so():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="flat", choices=[
-        "flat",           # baseline phang, BaselineFlat (M31-M33)
-        "graph",          # mo hinh day du, RGAT 3 loai canh (M38)
-        "no_gnn",         # ablation M41: bo khoi GNN
-        "merge_speaker",  # ablation M40: gop intra va inter
+        "flat", # baseline phang
+        "graph", # mo hinh day du, RGAT 3 loai canh
+        "no_gnn", #ablation M41: bo khoi GNN
+        "merge_speaker", # ablation: gop intra va inter
     ])
     p.add_argument("--graph-layers", type=int, default=2)
     p.add_argument("--graph-heads", type=int, default=4)
+    p.add_argument("--gnn", default="rel_gat",
+                   choices=["rel_gat", "rgat", "rgcn"],
+                   help="rel_gat: GAT rieng tung quan he (mac dinh, nhe). "
+                        "rgat: RGATConv cua PyG, OOM tren T4. rgcn: RGCNConv.")
     p.add_argument("--data-root", default=None,
                    help="thư mục chứa graphs.pkl; mặc định data/processed")
     p.add_argument("--out", default=None)
@@ -58,8 +45,7 @@ def tham_so():
     p.add_argument("--dropout", type=float, default=0.1)
     p.add_argument("--freeze-encoder", action="store_true")
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--smoke", action="store_true",
-                   help="2 batch train, 1 batch eval -- chỉ để kiểm code")
+    p.add_argument("--smoke", action="store_true", help="2 batch train, 1 batch eval -- chỉ để kiểm code")
     return p.parse_args()
 
 
@@ -70,7 +56,6 @@ def ghi(duong_dan: Path, dong: str) -> None:
 
 
 def _sieu_du_lieu(g: dict) -> list[dict]:
-    """Thong tin tung cap cua MOT do thi, de cat loi theo nhom o M44."""
     ra = []
     for p in range(len(g["labels"])):
         t = int(g["target_idx"][p])
@@ -95,7 +80,6 @@ def _sieu_du_lieu(g: dict) -> list[dict]:
 
 @torch.no_grad()
 def danh_gia(mo, bo, batches, tok, thiet_bi, max_length, gioi_han=None):
-    """Tra ve (so_lieu, bang) voi bang la DataFrame mot dong moi cap."""
     mo.eval()
     logits, nhan, sieu = [], [], []
     for k, chi_so in enumerate(batches):
@@ -147,7 +131,6 @@ def main() -> None:
     ghi(log, f"pos_weight = {pos_weight:.4f}")
 
     from transformers import AutoTokenizer
-
     from src.models.encoder import TEN_MO_HINH
 
     tok = AutoTokenizer.from_pretrained(TEN_MO_HINH)
@@ -155,7 +138,7 @@ def main() -> None:
     if a.model == "flat":
         from src.models.baseline_flat import BaselineFlat
 
-        mo = BaselineFlat(dropout=a.dropout,
+        mo = BaselineFlat(dropout=a.dropout, 
                           dong_bang_encoder=a.freeze_encoder).to(thiet_bi)
         tong, hoc = mo.so_tham_so()
         sl_tham_so = {"tong": tong, "hoc": hoc}
@@ -169,6 +152,7 @@ def main() -> None:
             so_lop_do_thi=a.graph_layers,
             so_head=a.graph_heads,
             gop_canh_nguoi_noi=(a.model == "merge_speaker"),
+            kieu_gnn=a.gnn,
         ).to(thiet_bi)
         sl_tham_so = mo.so_tham_so()
         tong, hoc = sl_tham_so["tong"], sl_tham_so["hoc"]
@@ -180,8 +164,6 @@ def main() -> None:
     mat_mat = nn.BCEWithLogitsLoss(
         pos_weight=torch.tensor(pos_weight, device=thiet_bi))
 
-    # Encoder học chậm, head học nhanh -- head khởi tạo ngẫu nhiên nên cần
-    # learning rate lớn hơn, còn encoder đã tiền huấn luyện thì phải nhẹ tay.
     toi_uu = torch.optim.AdamW([
         {"params": mo.encoder.parameters(), "lr": a.lr},
         {"params": mo.head.parameters(), "lr": a.lr_head},
@@ -222,9 +204,6 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(mo.parameters(), 1.0)
             toi_uu.step()
 
-            # Trung binh theo SO CAP, khong theo so do thi: mot batch co 15 do
-            # thi nhung 512 cap, nen nhan voi len(chi_so) lam loss phong len
-            # khoang 15 lan va duong hoi tu nhin ra vo nghia.
             so_cap = int(b["labels"].numel())
             tong_loss += float(loss.detach()) * so_cap
             tong_cap += so_cap

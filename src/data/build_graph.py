@@ -1,17 +1,10 @@
-"""Dựng đồ thị hội thoại từ pairs.csv và bản gán nhãn gốc.
-
+# Dựng đồ thị hội thoại từ pairs.csv và bản gán nhãn gốc.
+# Tạo graphs.pkl
+"""
 MỖI HỘI THOẠI LÀ MỘT ĐỒ THỊ.
-  - Đỉnh  = một phát ngôn.
-  - Cạnh  = nối từ phát ngôn TRƯỚC tới phát ngôn SAU (j -> i với j <= i).
-            Nhờ hướng một chiều này, biểu diễn của phát ngôn i chỉ được
-            tổng hợp từ các phát ngôn j <= i, nên không có rò rỉ tương lai.
-  - Loại cạnh: self (j == i), intra (cùng người nói), inter (khác người nói).
-  - Đặc trưng cạnh: khoảng cách i - j.
-
-Ba loại cạnh đến thẳng từ Mục 3.8 của báo cáo; khoảng cách đến từ Mục 3.6.
-
-Chạy từ gốc repo:
-    python -m src.data.build_graph
++ Đỉnh: một phát ngôn.
++ Cạnh: nối từ phát ngôn trước tới phát ngôn sau
+  - Loại cạnh: self, intra, inter.
 """
 
 from __future__ import annotations
@@ -26,16 +19,13 @@ from src.data.build_pairs import REL_INTER, REL_INTRA, REL_SELF
 from src.data.load_annotation import load_annotation
 from src.data.paths import DATASETS, DD_SPLITS, IEMOCAP_SPLITS, PROCESSED_DIR
 
-# Mã số của ba loại cạnh. Thứ tự này cố định, mô hình RGAT dùng làm chỉ mục
-# cho ma trận trọng số riêng của từng quan hệ -- đổi thứ tự là hỏng checkpoint.
 REL_TO_ID = {REL_SELF: 0, REL_INTRA: 1, REL_INTER: 2}
 ID_TO_REL = {v: k for k, v in REL_TO_ID.items()}
 
 TEN_FILE = "graphs.pkl"
 
-
-def quan_he_id(speaker_j: str, speaker_i: str, cung_dinh: bool) -> int:
-    if cung_dinh:
+def quan_he_id(speaker_j: str, speaker_i: str, general_vertex: bool) -> int:
+    if general_vertex:
         return REL_TO_ID[REL_SELF]
     if speaker_j == speaker_i:
         return REL_TO_ID[REL_INTRA]
@@ -43,30 +33,28 @@ def quan_he_id(speaker_j: str, speaker_i: str, cung_dinh: bool) -> int:
 
 
 def dung_canh(utterances: list[dict]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Trả về (edge_index 2xE, edge_type E, edge_dist E)."""
     n = len(utterances)
-    nguon: list[int] = []
-    dich: list[int] = []
-    loai: list[int] = []
-    khoang_cach: list[int] = []
+    source: list[int] = []
+    target: list[int] = []
+    type: list[int] = []
+    distance: list[int] = []
 
     for i in range(n):
-        for j in range(i + 1):          # j <= i, kể cả j == i
-            nguon.append(j)
-            dich.append(i)
-            loai.append(quan_he_id(
-                utterances[j]["speaker"], utterances[i]["speaker"], j == i))
-            khoang_cach.append(
+        for j in range(i + 1):
+            source.append(j)
+            target.append(i)
+            type.append(quan_he_id(utterances[j]["speaker"], utterances[i]["speaker"], j == i))
+            distance.append(
                 utterances[i]["turn"] - utterances[j]["turn"])
 
     return (
-        np.array([nguon, dich], dtype=np.int64),
-        np.array(loai, dtype=np.int64),
-        np.array(khoang_cach, dtype=np.int64),
+        np.array([source, target], dtype=np.int64),
+        np.array(type, dtype=np.int64),
+        np.array(distance, dtype=np.int64),
     )
 
 
-def dung_mot_do_thi(dialogue: dict, pairs: pd.DataFrame) -> dict:
+def build_a_graph(dialogue: dict, pairs: pd.DataFrame) -> dict:
     utterances = dialogue["utterances"]
     turn_to_idx = {u["turn"]: k for k, u in enumerate(utterances)}
 
@@ -106,14 +94,13 @@ def dung_mot_do_thi(dialogue: dict, pairs: pd.DataFrame) -> dict:
 
 
 def kiem_tra(g: dict) -> None:
-    """Những bất biến phải luôn đúng. Sai một cái là đồ thị hỏng."""
     n = g["n_nodes"]
     src, dst = g["edge_index"]
 
-    so_canh_mong_doi = n * (n + 1) // 2
-    if len(src) != so_canh_mong_doi:
+    expected_edge = n * (n + 1) // 2
+    if len(src) != expected_edge:
         raise ValueError(
-            f"{g['conv_id']}: có {len(src)} cạnh, mong đợi {so_canh_mong_doi}")
+            f"{g['conv_id']}: có {len(src)} cạnh, mong đợi {expected_edge}")
 
     if (src > dst).any():
         raise ValueError(f"{g['conv_id']}: có cạnh đi từ tương lai về quá khứ")
@@ -139,16 +126,15 @@ def build_all(pairs: pd.DataFrame) -> list[dict]:
     for dataset in DATASETS:
         splits = DD_SPLITS if dataset == "dailydialog" else IEMOCAP_SPLITS
         for split in splits:
-            phan = pairs[(pairs["dataset"] == dataset)
-                         & (pairs["split"] == split)]
+            phan = pairs[(pairs["dataset"] == dataset) & (pairs["split"] == split)]
             theo_conv = dict(tuple(phan.groupby("conv_id", sort=False)))
 
             cua_tap: list[dict] = []
             for dialogue in load_annotation(dataset, split):
                 p = theo_conv.get(dialogue["conv_id"])
                 if p is None:
-                    continue        # hội thoại không sinh được cặp nào
-                g = dung_mot_do_thi(dialogue, p)
+                    continue
+                g = build_a_graph(dialogue, p)
                 kiem_tra(g)
                 cua_tap.append(g)
 
@@ -180,8 +166,7 @@ def main() -> None:
     print(f"Tổng: {len(graphs):,} đồ thị, {tong_canh:,} cạnh, "
           f"{sum(len(g['labels']) for g in graphs):,} cặp")
 
-    print("\nPhân bố loại cạnh trên TOÀN BỘ đồ thị (khác với bảng 3.8 -- "
-          "bảng đó chỉ tính\ntrên các cặp DƯƠNG, còn đây là mọi cạnh):")
+    print("\nPhân bố loại cạnh trên toàn bộ đồ thị")
     for ma in sorted(dem_loai):
         n = dem_loai[ma]
         print(f"  {ID_TO_REL[ma]:<7}{n:>10,}  ({n / tong_canh * 100:5.1f}%)")

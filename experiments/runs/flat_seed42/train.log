@@ -3,8 +3,8 @@ thiết bị: cpu | torch 2.15.0+cpu
   BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
   BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
 pos_weight = 2.8649
-tham số: 127.006 triệu (học 127.006 triệu)
-epoch 1  loss 13.1519  64.0s  valid                  Pos.F1   0.00 | Neg.F1  84.65 | macro F1  42.33 | dự đoán dương 0/496
+mô hình flat | tham số: 127.006 triệu (học 127.006 triệu)
+epoch 1  loss 0.9899  69.1s  valid                  Pos.F1   0.00 | Neg.F1  84.65 | macro F1  42.33 | dự đoán dương 0/496
   -> lưu best.pt (valid macro F1 42.33)
 
 TEST                   Pos.F1   0.00 | Neg.F1  87.67 | macro F1  43.83 | dự đoán dương 0/501

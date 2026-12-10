@@ -39,7 +39,7 @@ def target_utt(utt: dict) -> bool:
 
 
 def pairs_of_utt(dialogue: dict) -> tuple[list[dict], int]:
-    """Trả về (danh sách cặp, số nguyên nhân bị bỏ vì nằm sau câu đích)."""
+    # Trả về (danh sách cặp, số nguyên nhân bị bỏ vì nằm sau câu đích
     utterances = dialogue["utterances"]
     theo_turn = {u["turn"]: u for u in utterances}
 

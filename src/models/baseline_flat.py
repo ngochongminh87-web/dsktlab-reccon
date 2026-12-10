@@ -1,44 +1,20 @@
-"""Baseline PHẲNG: RoBERTa mã hoá từng phát ngôn, rồi PairHead. KHÔNG có đồ thị.
-
-Hai vai trò trong một file:
-  1. mốc so sánh cho mô hình đồ thị (M31--M33);
-  2. chính là ablation "bỏ khối GNN" của M41 -- không cần viết code riêng.
-
-Chú ý: không dùng ``pooler_output`` của RoBERTa. Khi tải roberta-base,
-transformers báo ``pooler.dense`` là MISSING, tức lớp đó được khởi tạo ngẫu
-nhiên và không mang thông tin gì. Dùng mean pooling trên ``last_hidden_state``
-có mặt nạ ``attention_mask``.
-
-Chạy từ gốc repo::
-
-    python -m src.models.baseline_flat
-"""
+# Baseline không đồ thị
 
 from __future__ import annotations
-
 import torch
 from torch import Tensor, nn
-
 from src.models.pair_head import PairHead
 
 TEN_MO_HINH = "roberta-base"
 
-
 def mean_pooling(hidden: Tensor, mask: Tensor) -> Tensor:
-    """hidden: (N, L, D), mask: (N, L) -> (N, D), bỏ token padding."""
     m = mask.unsqueeze(-1).to(hidden.dtype)
     tong = (hidden * m).sum(dim=1)
     dem = m.sum(dim=1).clamp(min=1e-9)
     return tong / dem
 
-
 class BaselineFlat(nn.Module):
-    def __init__(
-        self,
-        ten_mo_hinh: str = TEN_MO_HINH,
-        dropout: float = 0.1,
-        dong_bang_encoder: bool = False,
-    ) -> None:
+    def __init__(self, ten_mo_hinh: str = TEN_MO_HINH, dropout: float = 0.1, dong_bang_encoder: bool = False,) -> None:
         super().__init__()
         from transformers import AutoModel
 

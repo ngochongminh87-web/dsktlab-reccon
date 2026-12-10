@@ -1,35 +1,16 @@
-"""Tập dữ liệu CEE đọc từ graphs.pkl, và cách gom batch theo SỐ CẶP.
-
-Cố ý KHÔNG phụ thuộc torch: lớp ở đây chỉ cần ``__len__`` và ``__getitem__``,
-và ``torch.utils.data.DataLoader`` nhận bất cứ đối tượng nào có hai phương
-thức đó. Nhờ vậy phần chọn mẫu kiểm tra được trên máy không có GPU, và lỗi
-logic lộ ra trước khi tốn một phút GPU nào.
-
-Gom batch theo số cặp, không theo số hội thoại: hội thoại RECCON-IE dài tới
-110 lượt (6.105 cạnh) còn hội thoại DailyDialog trung bình 10 lượt, nên gom
-theo số hội thoại sẽ cho ra batch lúc thì 40 cặp lúc thì 6.000 cặp và tràn
-bộ nhớ GPU một cách ngẫu nhiên.
-
-Chạy từ gốc repo::
-
-    python -m src.training.dataset
-"""
+# Tập dữ liệu CEE đọc từ graphs.pkl, và cách gom batch theo số cặp
 
 from __future__ import annotations
-
 import pickle
 from pathlib import Path
-
 from src.data.paths import PROCESSED_DIR
 
 TEN_FILE = "graphs.pkl"
 
-#: Số cặp tối đa trong một batch. Chốt lại sau khi đo bộ nhớ ở M30.
+# Số cặp tối đa trong một batch
 SO_CAP_MOI_BATCH = 512
 
-
 def tai_do_thi(duong_dan: Path | None = None) -> list[dict]:
-    """Đọc toàn bộ danh sách đồ thị từ graphs.pkl."""
     duong_dan = duong_dan or (PROCESSED_DIR / TEN_FILE)
     if not duong_dan.is_file():
         raise SystemExit(
@@ -38,10 +19,7 @@ def tai_do_thi(duong_dan: Path | None = None) -> list[dict]:
     with duong_dan.open("rb") as f:
         return pickle.load(f)
 
-
 class BoDuLieuCEE:
-    """Một phần tử là MỘT đồ thị hội thoại, nguyên như build_graph.py lưu."""
-
     def __init__(
         self,
         graphs: list[dict],
@@ -73,8 +51,8 @@ class BoDuLieuCEE:
     def so_cap_duong(self) -> int:
         return sum(int(g["labels"].sum()) for g in self.graphs)
 
+    # Tỷ lệ âm trên dương của chính tập này
     def pos_weight(self) -> float:
-        """Tỷ lệ âm trên dương của chính tập này."""
         duong = self.so_cap_duong
         if duong == 0:
             raise ValueError("tập không có cặp dương nào")
@@ -88,17 +66,7 @@ class BoDuLieuCEE:
         )
 
 
-def nhom_batch_theo_cap(
-    bo: BoDuLieuCEE,
-    so_cap_moi_batch: int = SO_CAP_MOI_BATCH,
-    xao_tron: bool = False,
-    seed: int = 42,
-) -> list[list[int]]:
-    """Chia chỉ số đồ thị thành các batch có tổng số cặp không vượt ngưỡng.
-
-    Một đồ thị có nhiều cặp hơn ngưỡng vẫn được giữ nguyên trong batch riêng
-    của nó: cắt đôi một hội thoại sẽ làm mất cạnh và sai ngữ cảnh.
-    """
+def nhom_batch_theo_cap(bo: BoDuLieuCEE, so_cap_moi_batch: int = SO_CAP_MOI_BATCH, xao_tron: bool = False, seed: int = 42,) -> list[list[int]]:
     chi_so = list(range(len(bo)))
     if xao_tron:
         import random as _random
@@ -123,7 +91,6 @@ def nhom_batch_theo_cap(
 
 
 def kiem_tra() -> None:
-    """Chạy trên graphs.pkl thật."""
     graphs = tai_do_thi()
 
     tong_cap = 0
@@ -134,10 +101,8 @@ def kiem_tra() -> None:
         tong_cap += bo.so_cap
 
         batches = nhom_batch_theo_cap(bo)
-        # Mọi đồ thị xuất hiện đúng một lần.
         phang = [i for b in batches for i in b]
         assert sorted(phang) == list(range(len(bo))), "mất hoặc lặp đồ thị"
-        # Batch nhiều cặp nhất không vượt ngưỡng, trừ khi chỉ chứa 1 đồ thị.
         for b in batches:
             n = sum(len(bo[i]["labels"]) for i in b)
             assert n <= SO_CAP_MOI_BATCH or len(b) == 1, f"batch {n} cặp"
