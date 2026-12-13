@@ -1,6 +1,6 @@
-# dsktlab-reccon
+# BÁO CÁO VÀ THỰC NGHIỆM RECCON
 
-Bài entrance test KTLab (Group 3) — hướng 3: Xử lý ngôn ngữ tự nhiên dựa trên đồ thị,
+Bài entrance test DS&KTLab hướng 3: Xử lý ngôn ngữ tự nhiên dựa trên đồ thị,
 trên bộ dữ liệu **RECCON** (Recognizing Emotion Cause in Conversations).
 
 Repo gồm hai phần việc:
@@ -37,12 +37,6 @@ Ba khối nối tiếp:
    khoảng cách (5 nhóm, 64 chiều) và embedding quan hệ người nói (3 loại, 32 chiều).
 
 Hàm mất mát `BCEWithLogitsLoss` với `pos_weight = 2.86`, ngưỡng phân loại `logit > 0`.
-
-> **Vì sao không dùng `RGATConv`.** Lớp `RGATConv` của PyTorch Geometric vật hoá một
-> tensor trọng số theo từng cạnh. Với đồ thị lớn nhất của RECCON-IE (110 đỉnh, 6.105
-> cạnh) nó cần khoảng 14 GB cho một lớp, vượt bộ nhớ của GPU T4. Thay vào đó mỗi loại
-> quan hệ dùng một `GATConv` riêng rồi cộng kết quả — tương đương về mặt toán học, nhẹ
-> hơn khoảng 760 lần.
 
 ## Kết quả
 
