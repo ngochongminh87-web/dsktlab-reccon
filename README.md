@@ -260,7 +260,7 @@ Kết quả tải về đặt vào `experiments/runs/` và `results/tables/` là
   checkpoint đã lưu trở nên vô nghĩa.
 - `experiments/runs/*/best.pt` không được đưa vào Git (xem `.gitignore`).
 
-### Con số trong báo cáo lấy từ đâu
+### Các con số lấy trong báo cáo
 
 | Nội dung | Tệp |
 |---|---|
