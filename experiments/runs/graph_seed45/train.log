@@ -1,0 +1,20 @@
+thiết bị: cuda | torch 2.11.0+cu130
+  BoDuLieuCEE(dailydialog/train: 834 đồ thị, 27159 cặp, 7027 dương)
+  BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
+  BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
+pos_weight = 2.8649
+mô hình graph | tham số: 130.636 triệu (học 130.636 triệu)
+epoch 1  loss 0.8609  84.9s  valid                  Pos.F1  65.82 | Neg.F1  84.73 | macro F1  75.27 | dự đoán dương 383/1151
+  -> lưu best.pt (valid macro F1 75.27)
+epoch 2  loss 0.6965  82.8s  valid                  Pos.F1  68.91 | Neg.F1  84.31 | macro F1  76.61 | dự đoán dương 444/1151
+  -> lưu best.pt (valid macro F1 76.61)
+epoch 3  loss 0.6390  84.0s  valid                  Pos.F1  70.23 | Neg.F1  87.20 | macro F1  78.72 | dự đoán dương 364/1151
+  -> lưu best.pt (valid macro F1 78.72)
+epoch 4  loss 0.5785  84.1s  valid                  Pos.F1  66.67 | Neg.F1  83.51 | macro F1  75.09 | dự đoán dương 434/1151
+epoch 5  loss 0.5175  83.9s  valid                  Pos.F1  67.76 | Neg.F1  86.76 | macro F1  77.26 | dự đoán dương 342/1151
+
+TEST                   Pos.F1  67.48 | Neg.F1  87.81 | macro F1  77.65 | dự đoán dương 2068/7033
+  BoDuLieuCEE(iemocap/test: 16 đồ thị, 12122 cặp, 1053 dương)
+IE TEST                Pos.F1  39.76 | Neg.F1  93.48 | macro F1  66.62 | dự đoán dương 1316/12122
+da xoa best.pt (dung --keep-ckpt de giu)
+đã ghi experiments/runs/graph_seed45

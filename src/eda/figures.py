@@ -1,39 +1,21 @@
-"""Bước 8 — Vẽ hình PDF cho Chương 3 của báo cáo.
-
-Chạy:  python -m src.eda.figures
-
-Nguyên tắc: hình được vẽ TỪ CÁC FILE CSV trong results/tables, không tự tính
-lại số. Nhờ vậy hình và bảng trong báo cáo luôn khớp nhau. Nếu sau này ta sửa
-một hàm thống kê, chạy lại script đó rồi chạy lại file này là cả hai cập nhật.
-
-Ngoại lệ duy nhất: phân phối khoảng cách. stats.py chỉ in ra màn hình chứ chưa
-lưu CSV, nên file này tự tính và lưu distance.csv luôn.
-
-Xuất ra 7 file PDF trong results/figures/
-"""
+# Vẽ hình PDF cho Chương 3 của báo cáo.
 
 import csv
 from collections import Counter
-
 import matplotlib
 
-# "Agg" là backend không cần màn hình. Bắt buộc nếu sau này chạy trên Kaggle,
-# nếu không matplotlib sẽ báo lỗi không tìm được display.
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402  (phải đặt sau matplotlib.use)
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt 
+import pandas as pd 
+from src.data.load_annotation import iter_utterances, load_all_annotations 
+from src.data.paths import FIGURES_DIR, TABLES_DIR, ensure_dirs
 
-from src.data.load_annotation import iter_utterances, load_all_annotations  # noqa: E402
-from src.data.paths import FIGURES_DIR, TABLES_DIR, ensure_dirs  # noqa: E402
-
-# Màu dùng xuyên suốt, để các hình trông như một bộ.
 MAU_DD = "#2E5E8C"
 MAU_IE = "#C2703D"
 TEN = {"dailydialog": "RECCON-DD", "iemocap": "RECCON-IE"}
 
 
 def luu(fig, ten_file: str) -> None:
-    """Lưu hình ra PDF. PDF là ảnh vector nên không bị rỗ khi in báo cáo."""
     duong_dan = FIGURES_DIR / ten_file
     fig.tight_layout()
     fig.savefig(duong_dan, bbox_inches="tight")
@@ -44,11 +26,6 @@ def luu(fig, ten_file: str) -> None:
 def doc_csv(ten_file: str) -> pd.DataFrame:
     return pd.read_csv(TABLES_DIR / ten_file, encoding="utf-8")
 
-
-# --------------------------------------------------------------------------
-# Hình 1 và 2: hai bộ dữ liệu có tập nhãn khác nhau, nên vẽ hai ô cạnh nhau
-# thay vì gộp thành một biểu đồ nhóm (gộp sẽ có nhiều cột trống).
-# --------------------------------------------------------------------------
 def hinh_hai_o(df: pd.DataFrame, cot_khoa: str, tieu_de: str, ten_file: str) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 
@@ -66,10 +43,6 @@ def hinh_hai_o(df: pd.DataFrame, cot_khoa: str, tieu_de: str, ten_file: str) -> 
     fig.suptitle(tieu_de)
     luu(fig, ten_file)
 
-
-# --------------------------------------------------------------------------
-# Hình dạng cột nhóm: hai bộ dữ liệu dùng CÙNG tập hạng mục.
-# --------------------------------------------------------------------------
 def hinh_cot_nhom(
     du_lieu: dict[str, list[float]],
     nhan_truc: list[str],
@@ -91,7 +64,7 @@ def hinh_cot_nhom(
     ax.set_xticklabels(nhan_truc)
     ax.set_ylabel(nhan_y)
     ax.set_title(tieu_de)
-    # Chừa 18% khoảng trống phía trên để nhãn số và chú giải không đè lên cột.
+
     cao_nhat = max(max(v) for v in du_lieu.values())
     ax.set_ylim(0, cao_nhat * 1.18)
     ax.legend()
@@ -99,10 +72,6 @@ def hinh_cot_nhom(
 
 
 def nhom_theo_moc(counter: Counter, moc_cuoi: int) -> list[float]:
-    """Gộp các giá trị lớn vào một nhóm cuối, trả về TỶ LỆ PHẦN TRĂM.
-
-    Ví dụ moc_cuoi=4 thì trả về tỷ lệ của 0, 1, 2, 3, và '4 trở lên'.
-    """
     tong = sum(counter.values())
 
     ket_qua = []
@@ -114,7 +83,6 @@ def nhom_theo_moc(counter: Counter, moc_cuoi: int) -> list[float]:
 
 
 def tinh_va_luu_khoang_cach() -> dict[str, Counter]:
-    """Tính phân phối khoảng cách và lưu ra distance.csv."""
     dialogues = load_all_annotations()
     dem = {"dailydialog": Counter(), "iemocap": Counter()}
     for dialogue, u in iter_utterances(dialogues):

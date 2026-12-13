@@ -1,0 +1,17 @@
+thiết bị: cuda | torch 2.11.0+cu130
+  BoDuLieuCEE(dailydialog/train: 834 đồ thị, 27159 cặp, 7027 dương)
+  BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
+  BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
+pos_weight = 2.8649
+mô hình no_gnn | tham số: 127.081 triệu (học 127.081 triệu)
+epoch 1  loss 0.8162  86.7s  valid                  Pos.F1  72.55 | Neg.F1  87.10 | macro F1  79.83 | dự đoán dương 408/1151
+  -> lưu best.pt (valid macro F1 79.83)
+epoch 2  loss 0.6658  83.2s  valid                  Pos.F1  71.85 | Neg.F1  85.83 | macro F1  78.84 | dự đoán dương 443/1151
+epoch 3  loss 0.5924  82.4s  valid                  Pos.F1  72.24 | Neg.F1  85.53 | macro F1  78.88 | dự đoán dương 461/1151
+epoch 4  loss 0.5329  83.7s  valid                  Pos.F1  73.39 | Neg.F1  88.75 | macro F1  81.07 | dự đoán dương 356/1151
+  -> lưu best.pt (valid macro F1 81.07)
+epoch 5  loss 0.4718  84.1s  valid                  Pos.F1  72.33 | Neg.F1  87.15 | macro F1  79.74 | dự đoán dương 402/1151
+
+TEST                   Pos.F1  68.19 | Neg.F1  88.03 | macro F1  78.11 | dự đoán dương 2078/7033
+da xoa best.pt (dung --keep-ckpt de giu)
+đã ghi experiments/runs/no_gnn_seed44

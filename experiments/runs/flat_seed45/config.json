@@ -1,0 +1,27 @@
+{
+  "model": "flat",
+  "graph_layers": 2,
+  "graph_heads": 4,
+  "no_pair_feats": false,
+  "gnn": "rel_gat",
+  "data_root": null,
+  "out": "experiments/runs/flat_seed45",
+  "epochs": 5,
+  "lr": 2e-05,
+  "lr_head": 0.0001,
+  "batch_pairs": 512,
+  "max_length": 80,
+  "pos_weight": 2.8649494805749254,
+  "dropout": 0.1,
+  "freeze_encoder": false,
+  "seed": 45,
+  "eval_ie": true,
+  "keep_ckpt": false,
+  "smoke": false,
+  "thiet_bi": "cuda",
+  "torch": "2.11.0+cu130",
+  "tham_so": {
+    "tong": 127080609,
+    "hoc": 127080609
+  }
+}

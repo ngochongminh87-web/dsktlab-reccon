@@ -1,0 +1,19 @@
+thiết bị: cuda | torch 2.11.0+cu130
+  BoDuLieuCEE(dailydialog/train: 834 đồ thị, 27159 cặp, 7027 dương)
+  BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
+  BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
+pos_weight = 2.8649
+mô hình flat | tham số: 127.081 triệu (học 127.081 triệu)
+epoch 1  loss 0.8115  84.3s  valid                  Pos.F1  69.38 | Neg.F1  83.38 | macro F1  76.38 | dự đoán dương 482/1151
+  -> lưu best.pt (valid macro F1 76.38)
+epoch 2  loss 0.6643  82.4s  valid                  Pos.F1  68.02 | Neg.F1  81.80 | macro F1  74.91 | dự đoán dương 507/1151
+epoch 3  loss 0.5954  83.5s  valid                  Pos.F1  73.76 | Neg.F1  87.96 | macro F1  80.86 | dự đoán dương 396/1151
+  -> lưu best.pt (valid macro F1 80.86)
+epoch 4  loss 0.5343  84.2s  valid                  Pos.F1  71.33 | Neg.F1  86.34 | macro F1  78.83 | dự đoán dương 415/1151
+epoch 5  loss 0.4671  83.7s  valid                  Pos.F1  71.39 | Neg.F1  88.40 | macro F1  79.89 | dự đoán dương 336/1151
+
+TEST                   Pos.F1  67.52 | Neg.F1  86.86 | macro F1  77.19 | dự đoán dương 2285/7033
+  BoDuLieuCEE(iemocap/test: 16 đồ thị, 12122 cặp, 1053 dương)
+IE TEST                Pos.F1  45.83 | Neg.F1  94.93 | macro F1  70.38 | dự đoán dương 1020/12122
+da xoa best.pt (dung --keep-ckpt de giu)
+đã ghi experiments/runs/flat_seed45

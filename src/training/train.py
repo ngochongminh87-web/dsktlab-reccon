@@ -17,14 +17,13 @@ from src.training.collate import MAX_LENGTH, collate_fn
 from src.training.dataset import BoDuLieuCEE, nhom_batch_theo_cap, tai_do_thi
 from src.training.seed import dat_seed
 
-
 def tham_so():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="flat", choices=[
-        "flat", # baseline phang
-        "graph", # mo hinh day du, RGAT 3 loai canh
-        "no_gnn", #ablation M41: bo khoi GNN
-        "merge_speaker", # ablation: gop intra va inter
+        "flat", # baseline phẳng
+        "graph", # mô hình đầy đủ
+        "no_gnn", # ablation: bộ khối GNN
+        "merge_speaker", # ablation: gộp intra và inter
     ])
     p.add_argument("--graph-layers", type=int, default=2)
     p.add_argument("--graph-heads", type=int, default=4)

@@ -1,14 +1,4 @@
 # Bộ phân loại cặp: từ hai vector phát ngôn ra một logit.
-#
-# Ngoài hai vector câu, head còn nhận KHOANG CACH và QUAN HE NGUOI NOI của
-# cặp. Không có hai thông tin này thì mô hình không thể biết câu ứng viên
-# nằm cách câu đích bao xa, trong khi theo EDA mục 3.6 có 36,9% nguyên nhân
-# ở khoảng cách 0 và 31,0% ở khoảng cách 1 -- đó là tín hiệu mạnh nhất của
-# bộ dữ liệu, và là toàn bộ sức mạnh của baseline heuristic (75,37).
-#
-# Đồ thị KHÔNG thay được thông tin này: đồ thị nối đầy đủ mọi phát ngôn quá
-# khứ với câu đích, nên sau một lớp mọi ứng viên đều là láng giềng trực
-# tiếp, và số bước truyền tin không mã hoá khoảng cách phát ngôn.
 
 from __future__ import annotations
 import torch
@@ -17,7 +7,7 @@ from torch import Tensor, nn
 # Chia nhỏ khi số cặp quá lớn
 SO_CAP_MOI_KHUC = 4096
 
-# Nhóm khoảng cách: 0, 1, 2, 3, >=4 -- khớp đúng cách trình bày ở mục 3.6.
+# Nhóm khoảng cách: 0, 1, 2, 3, >=4
 SO_NHOM_KHOANG_CACH = 5
 
 # self=0, intra=1, inter=2, cùng mã với loại cạnh trong build_graph.py
@@ -26,7 +16,6 @@ SO_QUAN_HE = 3
 
 def nhom_khoang_cach(d: Tensor) -> Tensor:
     return d.clamp(min=0, max=SO_NHOM_KHOANG_CACH - 1)
-
 
 class PairHead(nn.Module):
     def __init__(self, kich_thuoc: int, an: int | None = None,
@@ -62,8 +51,6 @@ class PairHead(nn.Module):
                 f"{int(cand_idx.max())} trên N={n}"
             )
 
-        # Báo lỗi to, không im lặng bỏ qua: thiếu đặc trưng cặp là đúng lỗi
-        # đã làm MỐC KIỂM TRA 1 thất bại lần đầu.
         if self.dung_dac_trung_cap and (pair_dist is None or pair_rel is None):
             raise ValueError(
                 "PairHead được tạo với dung_dac_trung_cap=True nhưng không "
@@ -83,7 +70,6 @@ class PairHead(nn.Module):
 
         return torch.cat(cac_khuc)
 
-
 def kiem_tra() -> None:
     torch.manual_seed(0)
     h = torch.randn(5, 8)
@@ -99,7 +85,6 @@ def kiem_tra() -> None:
     with torch.no_grad():
         assert torch.allclose(logit, head(h, t, c, d, r))
 
-    # Thiếu đặc trưng cặp phải báo lỗi, không im lặng chạy tiếp.
     try:
         head(h, t, c)
     except ValueError:
@@ -115,8 +100,7 @@ def kiem_tra() -> None:
     else:
         raise AssertionError("chỉ mục vượt biên không báo lỗi")
 
-    # ĐỔI KHOẢNG CÁCH PHẢI ĐỔI KẾT QUẢ. Đây là bất biến bắt được đúng lỗi
-    # đã làm MỐC KIỂM TRA 1 thất bại: head bỏ qua khoảng cách.
+    # Đổi khoảng cách phải đổi kết quả
     with torch.no_grad():
         khac = head(h, t, c, torch.tensor([4, 0, 1]), r)
     assert not torch.allclose(logit, khac), "khoảng cách không ảnh hưởng logit"
@@ -150,8 +134,8 @@ def kiem_tra() -> None:
         assert head0(h, t, c).shape == (3,)
 
     print("kiem_tra(): 8/8 ĐẠT -- hình dạng, xác định, chặn thiếu đặc trưng,")
-    print("            chặn biên, khoảng cách và quan hệ có tác dụng,")
-    print("            gộp nhóm >=4, chia khúc, bản ablation")
+    print("chặn biên, khoảng cách và quan hệ có tác dụng,")
+    print("gộp nhóm >=4, chia khúc, bản ablation")
 
 
 if __name__ == "__main__":

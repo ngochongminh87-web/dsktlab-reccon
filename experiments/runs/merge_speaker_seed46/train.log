@@ -1,0 +1,17 @@
+thiết bị: cuda | torch 2.11.0+cu130
+  BoDuLieuCEE(dailydialog/train: 834 đồ thị, 27159 cặp, 7027 dương)
+  BoDuLieuCEE(dailydialog/valid: 47 đồ thị, 1151 cặp, 328 dương)
+  BoDuLieuCEE(dailydialog/test: 225 đồ thị, 7033 cặp, 1767 dương)
+pos_weight = 2.8649
+mô hình merge_speaker | tham số: 129.452 triệu (học 129.452 triệu)
+epoch 1  loss 0.8260  84.3s  valid                  Pos.F1  64.02 | Neg.F1  75.57 | macro F1  69.79 | dự đoán dương 603/1151
+  -> lưu best.pt (valid macro F1 69.79)
+epoch 2  loss 0.6889  83.9s  valid                  Pos.F1  74.14 | Neg.F1  88.79 | macro F1  81.46 | dự đoán dương 368/1151
+  -> lưu best.pt (valid macro F1 81.46)
+epoch 3  loss 0.6223  84.0s  valid                  Pos.F1  68.60 | Neg.F1  83.50 | macro F1  76.05 | dự đoán dương 465/1151
+epoch 4  loss 0.5519  83.8s  valid                  Pos.F1  71.16 | Neg.F1  87.48 | macro F1  79.32 | dự đoán dương 369/1151
+epoch 5  loss 0.4918  84.8s  valid                  Pos.F1  69.19 | Neg.F1  84.64 | macro F1  76.91 | dự đoán dương 438/1151
+
+TEST                   Pos.F1  67.52 | Neg.F1  87.41 | macro F1  77.46 | dự đoán dương 2161/7033
+da xoa best.pt (dung --keep-ckpt de giu)
+đã ghi experiments/runs/merge_speaker_seed46

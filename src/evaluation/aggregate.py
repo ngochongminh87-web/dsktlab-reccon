@@ -1,20 +1,3 @@
-"""Gộp kết quả nhiều seed thành trung bình kèm độ lệch chuẩn.
-
-Lý do cần file này: chênh lệch giữa các phương pháp top trên RECCON nhỏ hơn
-độ lệch giữa các lần chạy. Báo cáo một con số từ một seed duy nhất rồi kết
-luận "đồ thị tốt hơn baseline 0,5 điểm" là kết luận không có cơ sở. TSAM,
-KBCIN và ECGN đều báo trung bình 5 lần chạy -- dự án này làm theo.
-
-Đọc mọi experiments/runs/*/metrics.json, gom theo tên mô hình, xuất:
-  - results/tables/ket_qua.csv
-  - results/tables/ket_qua.tex   (bảng cho Chương 5)
-
-Chạy từ gốc repo::
-
-    python -m src.evaluation.aggregate
-    python -m src.evaluation.aggregate --runs experiments/runs
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -28,12 +11,19 @@ from src.data.paths import RUNS_DIR, TABLES_DIR
 #: Tên hiển thị trong báo cáo, theo thứ tự muốn trình bày.
 TEN_HIEN_THI = {
     "heuristic": "Heuristic (câu đích + liền trước)",
+    "flat_nopos": "Không đặc trưng cặp, không đồ thị",
+    "no_gnn_nopos": "Không đặc trưng cặp, bỏ khối GNN",
+    "merge_speaker_nopos": "Không đặc trưng cặp, gộp cạnh người nói",
+    "graph_nopos": "Không đặc trưng cặp, có đồ thị",
+    "flat_nogr": "RoBERTa-base phẳng (không đồ thị)",
     "flat": "RoBERTa-base phẳng (không đồ thị)",
     "no_gnn": "Ablation: bỏ khối GNN",
     "merge_speaker": "Ablation: gộp cạnh người nói",
     "graph": "RoBERTa-base + RGAT 2 lớp (đề xuất)",
 }
-THU_TU = ["heuristic", "flat", "no_gnn", "merge_speaker", "graph"]
+THU_TU = ["heuristic",
+          "flat_nopos", "no_gnn_nopos", "merge_speaker_nopos", "graph_nopos",
+          "flat", "no_gnn", "merge_speaker", "graph"]
 
 
 def doc_cac_run(goc: Path) -> pd.DataFrame:
@@ -42,7 +32,6 @@ def doc_cac_run(goc: Path) -> pd.DataFrame:
         with f.open(encoding="utf-8") as fh:
             d = json.load(fh)
 
-        # metrics.json của heuristic là một danh sách, của train.py là dict.
         if isinstance(d, list):
             for muc in d:
                 if muc.get("dataset") == "dailydialog" and muc.get("split") == "test":
@@ -51,7 +40,10 @@ def doc_cac_run(goc: Path) -> pd.DataFrame:
             continue
 
         test = d.get("test", {})
+        ie = d.get("test_iemocap", {})
         dong.append({
+            "ie_macro_f1": ie.get("macro_f1"),
+            "ie_pos_f1": ie.get("pos_f1"),
             "model": d.get("model", f.parent.name),
             "seed": d.get("seed", -1),
             "run": f.parent.name,
@@ -72,7 +64,6 @@ def gom(df: pd.DataFrame) -> pd.DataFrame:
     ra["so_run"] = g[("macro_f1", "count")].astype(int)
     for c in cot:
         ra[c + "_tb"] = g[(c, "mean")] * 100
-        # std của một seed duy nhất là NaN -- thay bằng 0 và để so_run nói lên.
         ra[c + "_sd"] = (g[(c, "std")] * 100).fillna(0.0)
 
     ra = ra.reindex([m for m in THU_TU if m in ra.index]
@@ -115,7 +106,7 @@ def main() -> None:
     print(f"đọc {len(df)} run từ {goc}\n")
     for _, r in ra.iterrows():
         sd = "" if r["so_run"] < 2 else f" ± {r['macro_f1_sd']:.2f}"
-        print(f"  {r['model']:<16} {int(r['so_run'])} run  "
+        print(f"{r['model']:<16} {int(r['so_run'])} run  "
               f"Pos.F1 {r['pos_f1_tb']:6.2f} | Neg.F1 {r['neg_f1_tb']:6.2f} | "
               f"macro F1 {r['macro_f1_tb']:6.2f}{sd}")
 
