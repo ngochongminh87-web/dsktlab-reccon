@@ -242,9 +242,6 @@ def main() -> None:
                "valid_tot_nhat": tot_nhat, "test": sl_test,
                "lich_su": lich_su}
 
-    # M43 -- chuyen mien DailyDialog sang IEMOCAP. Chi inference, khong train.
-    # Mot do thi IE co toi 3.799 cap nen batch_pairs khong chan duoc; PairHead
-    # tu chia khuc 4.096 cap.
     if a.eval_ie and not a.smoke:
         bo_ie = BoDuLieuCEE(graphs, "iemocap", "test")
         b_ie = nhom_batch_theo_cap(bo_ie, a.batch_pairs)
@@ -270,7 +267,6 @@ def main() -> None:
     ghi(log, f"đã ghi {ra}")
     if a.smoke:
         ghi(log, "CHE DO SMOKE -- số liệu không có ý nghĩa, chỉ kiểm code chạy")
-
 
 if __name__ == "__main__":
     main()
