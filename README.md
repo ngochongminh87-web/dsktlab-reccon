@@ -45,7 +45,7 @@ RECCON-DD test, 7.033 cặp sau loại trùng, trung bình 5 seed (42–46):
 | Mô hình | Pos.F1 | Neg.F1 | macro F1 |
 |---|---|---|---|
 | Heuristic (không tham số) | 64,18 | 86,56 | 75,37 |
-| Baseline phẳng | 67,68 ± 0,97 | 87,41 ± 0,49 | **77,54 ± 0,68** |
+| Baseline flat | 67,68 ± 0,97 | 87,41 ± 0,49 | **77,54 ± 0,68** |
 | Mô hình đồ thị | 66,56 ± 0,92 | 86,90 ± 1,01 | 76,73 ± 0,94 |
 
 Chuyển miền sang RECCON-IE (12.122 cặp), không huấn luyện lại:
@@ -53,7 +53,7 @@ Chuyển miền sang RECCON-IE (12.122 cặp), không huấn luyện lại:
 | Mô hình | macro F1 | Chênh so với DD |
 |---|---|---|
 | Heuristic | 68,73 | −6,64 |
-| Baseline phẳng | 70,38 ± 1,38 | −7,16 |
+| Baseline flat | 70,38 ± 1,38 | −7,16 |
 | Mô hình đồ thị | 66,53 ± 2,07 | −10,20 |
 
 Phát hiện chính nằm ở thí nghiệm loại bỏ thành phần: khối đồ thị và đặc trưng vị trí là
